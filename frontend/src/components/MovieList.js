@@ -1,171 +1,72 @@
 import React, { useState, useEffect } from "react";
 import MovieCard from "./MovieCard";
-import axios from "axios";
-import Filter from "./Filter";
 
-const MovieList = ({ movies, addToWatchlist, removeFromWatchlist, isWatchlist = false ,isDarkMode,searchQuery}) => {
-  const [movieList, setMovieList] = useState([]);
-  // const [lastMovie, setLastMovie] = useState(null);
-  // const [selectedRating, setSelectedRating] = useState("0");
-  // const [filteredMovies, setFilteredMovies] = useState([]);
-  // const [selectedYear, setSelectedYear] = useState("");
-  // const [selectedRating, setSelectedRating] = useState("0");
-
-  const API_KEY = "9609ba4c";
-  const BASE_URL = "https://www.omdbapi.com/";
-
-  useEffect(() => {
-    const fetchMovies = async () => {
-      try {
-        const response = await axios.get(`${BASE_URL}?s=${searchQuery}&apikey=${API_KEY}`);
-
-        if (response.data.Search) {
-          setMovieList(response.data.Search);
-
-          // Check if a new movie is added
-          const newMovie = response.data.Search[0];
-          if (newMovie && newMovie.imdbID !== lastMovie?.imdbID) {
-            showNotification(newMovie.Title);
-            setLastMovie(newMovie);
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching movies:", error);
-      }
-    };
-
-    fetchMovies();
-  }, [searchQuery]);
-
-  // ✅ Function to show browser notification
-  const showNotification = (movieTitle) => {
-    if ("Notification" in window) {
-      if (Notification.permission === "granted") {
-        new Notification("🎬 New Movie Available!", {
-          body: `Check out ${movieTitle} now!`,
-          icon: "/favicon.ico",
-        });
-      } else if (Notification.permission !== "denied") {
-        Notification.requestPermission().then((permission) => {
-          if (permission === "granted") {
-            new Notification("🎬 New Movie Available!", {
-              body: `Check out ${movieTitle} now!`,
-              icon: "/favicon.ico",
-            });
-          }
-        });
-      }
-    }
-  };
-
-
-  // useEffect(() => {
-  //   fetchMovies();
-  // }, []);
-
-  // const fetchMovies = async () => {
-  //   try {
-  //     const response = await axios.get("https://www.omdbapi.com/?s=Batman&apikey=YOUR_OMDB_API_KEY");
-
-  //     if(response.data.Search){
-  //     const moviesWithDetails = await Promise.all(
-  //       response.data.Search.map(async (movie) => {
-  //         const details = await axios.get(`https://www.omdbapi.com/?i=${movie.imdbID}&apikey=YOUR_OMDB_API_KEY`);
-  //         return { ...movie, imdbRating: details.data.imdbRating || "N/A"};
-  //       })
-  //     );
-  //     setMovieList(moviesWithDetails);
-  //   }
-  //  } catch (error) {
-  //     console.error("Error fetching movies:", error);
-  //   }
-  // };
-
-  // // **Filter Movies Based on Selected Rating**
-  // const filteredMovies = movies.filter((movie) => {
-  //   return selectedRating === "0" || (movie.imdbRating !== "N/A" && parseFloat(movie.imdbRating) >= parseFloat(selectedRating));
-  // });
-
-  useEffect(() => {
-    fetchMovies();
-  }, []);
-
-  const fetchMovies = async () => {
-    try {
-      const response = await axios.get("https://www.omdbapi.com/?s=Batman&apikey=YOUR_OMDB_API_KEY");
-      if (response.data.Search) {
-        const moviesWithDetails = await Promise.all(
-          response.data.Search.map(async (movie) => {
-            const details = await axios.get(`https://www.omdbapi.com/?i=${movie.imdbID}&apikey=YOUR_OMDB_API_KEY`);
-            return { ...movie, ...details.data };
-          })
-        );
-        setMovies(moviesWithDetails);
-        setFilteredMovies(moviesWithDetails); // Initialize filtered movies
-      }
-    } catch (error) {
-      console.error("Error fetching movies:", error);
-    }
-  };
-
-  // Apply filters whenever selectedYear or selectedRating changes
-  // useEffect(() => {
-  //   applyFilters();
-  // }, [selectedYear, selectedRating]);
-
-  // const applyFilters = () => {
-  //   let filtered = movies;
-
-  //   if (selectedYear) {
-  //     filtered = filtered.filter((movie) => movie.Year.includes(selectedYear));
-  //   }
-
-  //   if (selectedRating !== "0") {
-  //     filtered = filtered.filter(
-  //       (movie) => movie.imdbRating !== "N/A" && parseFloat(movie.imdbRating) >= parseFloat(selectedRating)
-  //     );
-  //   }
-
-  //   setFilteredMovies(filtered);
-  // };
-
+const MovieList = ({ movies, addToWatchlist, removeFromWatchlist, isWatchlist = false }) => {
+  const [isLoading, setIsLoading] = useState(false);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="space-y-8">
+      {/* Results Header */}
+      {movies.length > 0 && (
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-white">
+            {isWatchlist ? 'Your Watchlist' : 'Search Results'}
+            <span className="ml-3 text-lg text-gray-400">({movies.length} movies)</span>
+          </h2>
+        </div>
+      )}
 
-      {movies.map((movie) => (
-        <MovieCard
-          key={movie.imdbID}
-          movie={movie}
-          addToWatchlist={addToWatchlist}
-          removeFromWatchlist={removeFromWatchlist}
-          isWatchlist={isWatchlist}
-          isDarkMode={isDarkMode}
-        />
-      ))}
+      {/* Loading State */}
+      {isLoading && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+          {[...Array(8)].map((_, index) => (
+            <div key={index} className="animate-pulse">
+              <div className="bg-gray-800 rounded-2xl h-[500px] mb-4"></div>
+              <div className="h-4 bg-gray-700 rounded mb-2"></div>
+              <div className="h-3 bg-gray-700 rounded w-2/3"></div>
+            </div>
+          ))}
+        </div>
+      )}
 
-{/* <Filter selectedRating={selectedRating} setSelectedRating={setSelectedRating} />
-      <div className="movie-list">
-        {filteredMovies.length > 0 ? (
-          filteredMovies.map((movie) => <MovieCard key={movie.imdbID} movie={movie} />)
-        ) : (
-          <p>No movies found for this rating.</p>
-        )}
-      </div> */}
+      {/* Movie Grid */}
+      {!isLoading && movies.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+          {movies.map((movie, index) => (
+            <div
+              key={movie.imdbID}
+              className="animate-fadeInUp"
+              style={{
+                animationDelay: `${index * 100}ms`,
+                animationFillMode: 'both'
+              }}
+            >
+              <MovieCard
+                movie={movie}
+                addToWatchlist={addToWatchlist}
+                removeFromWatchlist={removeFromWatchlist}
+                isWatchlist={isWatchlist}
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
-{/* <Filter
-        selectedYear={selectedYear}
-        setSelectedYear={setSelectedYear}
-        selectedRating={selectedRating}
-        setSelectedRating={setSelectedRating}
-      />
-      <div className="movie-list">
-        {filteredMovies.length > 0 ? (
-          filteredMovies.map((movie) => <MovieCard key={movie.imdbID} movie={movie} />)
-        ) : (
-          <p>No movies found for the selected filters.</p>
-        )}
-      </div> */}
+      {/* Empty State */}
+      {!isLoading && movies.length === 0 && (
+        <div className="text-center py-16">
+          <div className="text-6xl mb-4">🎬</div>
+          <h3 className="text-2xl font-bold text-white mb-2">
+            {isWatchlist ? 'Your watchlist is empty' : 'No movies found'}
+          </h3>
+          <p className="text-gray-400 max-w-md mx-auto">
+            {isWatchlist 
+              ? 'Start adding movies to your watchlist to see them here!'
+              : 'Try searching for a different movie or check your spelling.'
+            }
+          </p>
+        </div>
+      )}
     </div>
   );
 };

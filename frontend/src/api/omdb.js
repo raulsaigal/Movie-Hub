@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_KEY = "9609ba4c"; // Use your OMDB API key
+const API_KEY = process.env.REACT_APP_OMDB_API_KEY || "b9b1fc3f"; // OMDB API key from environment
 const BASE_URL = "https://www.omdbapi.com/";
 
 export const fetchMovies = async (query = "Avengers") => {
