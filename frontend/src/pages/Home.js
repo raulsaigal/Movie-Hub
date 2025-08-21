@@ -193,7 +193,7 @@ const Home = ({ addToWatchlist }) => {
                       }`}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      onKeyPress={(e) => e.key === "Enter" && fetchMovies(query)}
+                      onKeyDown={(e) => e.key === "Enter" && fetchMovies(query)}
                     />
                   </div>
                   <button
